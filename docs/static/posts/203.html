@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Speech Info — пост #203</title>
+  <meta name="description" content=" Интересные постеры на Interspeech 2026 [3/3]   В последней части разбираем ещё пару работ об улучшении распознавания речи. Первые две части —  здесь  и  здесь .     Grounding Whisper: Audio Anchor-Ba" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+
+  <link rel="canonical" href="https://ml-brand.github.io/speechinfo/static/posts/203.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Speech Info — пост #203" />
+  <meta property="og:description" content=" Интересные постеры на Interspeech 2026 [3/3]   В последней части разбираем ещё пару работ об улучшении распознавания речи. Первые две части —  здесь  и  здесь .     Grounding Whisper: Audio Anchor-Ba" />
+  <meta property="og:image" content="https://ml-brand.github.io/speechinfo/assets/media/thumbs/203_480.webp" />
+  <meta property="og:image:alt" content="Speech Info" />
+  <meta property="article:published_time" content="2026-12-08T08:19:25+00:00" />
+  <meta property="article:author" content="Speech Info" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ml-brand.github.io/speechinfo/assets/media/thumbs/203_480.webp" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../metrika.js"></script>
+</head>
+<body data-index-href="../index.html">
+  <header class="header">
+    <div class="container">
+      <div class="title-grid single-title">
+        <a class="grid-avatar" href="#" target="_blank" rel="noopener">
+          <img id="channelAvatar" class="channel-avatar" src="../../assets/channel_avatar.jpg" alt="Аватар канала"  />
+        </a>
+        <div class="grid-main">
+          <div class="title-head">
+            <a class="back-link" href="../index.html">← Ко всем постам</a>
+            <a class="badge-chip" id="siteTitleWrap" href="#" target="_blank" rel="noopener"><h1 id="siteTitle">Speech Info</h1></a>
+            <div class="hero-actions">
+              <a id="subscribeBtn" class="subscribe-btn" href="https://t.me/+0VCG1pUgLahlZGNi" target="_blank" rel="noopener" >Подписаться</a>
+              <a class="icon-btn" href="../../post.html?id=203" aria-label="Открыть динамическую страницу поста">↺</a>
+              <button id="themeToggle" class="icon-btn" type="button" aria-label="Переключить тему"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  
+  <div id="promoBanner" class="promo-banner" hidden>
+    <div class="container promo-inner">
+      <span class="promo-text"><a href="https://t.me/addlist/5NH3RoVejEI1MGEy">Подпишись на все наши ML каналы. Они классные, отвечаем!</a></span>
+      <button id="promoClose" class="promo-close" type="button" aria-label="Скрыть плашку">×</button>
+    </div>
+  </div>
+  
+
+  <main class="container single-page">
+    <article id="postContainer" class="post post-page" data-post-id="203">
+      <div class="post-header">
+        <div class="right"><span class="post-date" data-iso-date="2026-12-08T08:19:25+00:00">2026-12-08 08:19 UTC</span></div>
+      </div>
+      <div class="post-body"><strong>Интересные постеры на Interspeech 2026 [3/3]</strong><br><br>В последней части разбираем ещё пару работ об улучшении распознавания речи. Первые две части — <a href="https://t.me/speechinfo/197" rel="nofollow noopener noreferrer">здесь</a> и <a href="https://t.me/speechinfo/201" rel="nofollow noopener noreferrer">здесь</a>. <br><br><a href="https://www.isca-archive.org/interspeech_2026/agarwal26_interspeech.html" rel="nofollow noopener noreferrer"><strong>Grounding Whisper: Audio Anchor-Based Approach for Hallucination Mitigation and Throughput-Efficient ASR<br></strong></a><br>В Walmart доклеивают ко всем аудио синтетически озвученное слово &quot;Mongolia&quot; и две секунды тишины…<br><br>Если серьезно, авторы решают старую, но актуальную проблему. Модели Whisper (и подобные), получая аудио без речи, всё ещё могут выдать непустую транскрипцию. Коллеги из Walmart предлагают решение:<br><br>- доклеить слева кусок аудио, на котором гарантированно что-то сказано;<br>- добавить паузу для надежности.<br><br>Потом текст из доклеенного куска можно просто выбросить. Таким образом получается снизить долю галлюцинаций на аудио без речи с 18,19% после одного VAD до 0,12% с якорем. Вообще авторы рассмотрели всего два варианта якоря и пришли к выводу, что одно слово &quot;Mongolia&quot; в экспериментах стабильно бьёт несколько слов &quot;the present user said&quot;.<br><br>Также подход позволяет батчевать аудио горизонтально с некоторой надёжностью. Если модель не забудет предсказать доклеенную &quot;Mongolia&quot; для каждого аудио и не выдаст лишних &quot;Mongolia&quot;, идея работает как часы. Лишняя &quot;Mongolia&quot; может как действительно встретиться в аудио, так и появиться из-за галлюцинации. Если число пропущенных и лишних &quot;Mongolia&quot; не совпало, всё ещё можно перепрогнать без горизонтального батчевания. А вот если проблемы покрывают друг друга — пиши пропало.<br><br><a href="https://arxiv.org/abs/2606.06985v2" rel="nofollow noopener noreferrer"><strong>Contrastive Training with LLM-generated Near-Misses for Robust Code-Switching Speech Recognition<br></strong></a><br>Статья в основном об улучшении ASR в случае code-switching, но на предложенный подход можно смотреть шире.<br><br>Авторы получают 10-best-гипотез от ASR, передают их LLM вместе с ручной транскрипцией, чтобы придумать правдоподобные ошибки в иноязычных участках и около границ переключения языка, чистят результат и используют ручной транскрипт совместно со сгенерированными near-misses для auxiliary контрастного лосса параллельно CE.<br><br>В теории это не обязательно должно быть о code-switching. Здесь он задаёт места, в которых генерируются ошибки, но сам рецепт выглядит достаточно общим.<br><br>С Whisper-small и LoRA снижают WER с 16,67% до 14,06% на китайско-английских данных и с 24,72% до 21,87% на вьетнамско-английских относительно обычного CE-дообучения. Стоит помнить, что тут целенаправленно боролись с одним классом ошибок, так что 0 WER не было целью.<br><br>Непонятно, почему авторы ограничились контрастивным aux-лоссом и не попробовали использовать эти же сгенерированные негативы для RL, учитывая, что MWER-бейзлайн у них уже есть. <br><br>#YaInterspeech26<br><br><em>Николай Коновальчук</em> <em><tg-emoji emoji-id="5224192932302565805">❣</tg-emoji></em><em> Специально для </em><a href="https://t.me/speechinfo" rel="nofollow noopener noreferrer"><em>Speech Info</em></a><div class="media"><img class="media-img" loading="lazy" src="../../assets/media/thumbs/203_480.webp" srcset="../../assets/media/thumbs/203_480.webp 480w, ../../assets/media/203.jpg 1200w" sizes="(max-width: 768px) 100vw, 800px" alt="" data-post-id="203" data-image-index="0" /><img class="media-img" loading="lazy" src="../../assets/media/thumbs/204_480.webp" srcset="../../assets/media/thumbs/204_480.webp 480w, ../../assets/media/204.jpg 1200w" sizes="(max-width: 768px) 100vw, 800px" alt="" data-post-id="203" data-image-index="1" /></div></div>
+      <div class="actions">
+        <span>105 просмотров · 14 реакций</span>
+        <span class="action-links"><a href="https://t.me/speechinfo/203" target="_blank" rel="noopener">Открыть в Telegram</a> · <a href="../index.html">К списку постов</a> · <a href="./203.html">Ссылка на этот пост</a></span>
+      </div>
+    </article>
+
+    <div class="pager single-nav">
+      <a id="prevPost" class="nav-link disabled" href="#" style="visibility:hidden">← Более новый</a>
+      <a id="nextPost" class="nav-link" href="./201.html" style="visibility:visible">Более старый →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span>based on <a href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">tg-to-gh-pages</a> (created by <a href="https://github.com/ml-brand" target="_blank" rel="noopener">ML Brand</a>)</span>
+        <a id="repoLink" href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">Do the same with your channel.</a>
+        <span class="footer-links">
+          static copy ·
+          <a href="../../feed.xml" target="_blank" rel="noopener">RSS</a> ·
+          <a href="../../atom.xml" target="_blank" rel="noopener">Atom</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.__STATIC_POSTS = [{"id": 203, "media": [{"kind": "photo", "path": "../../assets/media/203.jpg", "thumb": "../../assets/media/thumbs/203_480.webp", "size": 102110, "mime": "image/jpeg", "name": null}, {"kind": "photo", "path": "../../assets/media/204.jpg", "thumb": "../../assets/media/thumbs/204_480.webp", "size": 118939, "mime": "image/jpeg", "name": null}]}];
+    window.__STATIC_META = {"title": "Speech Info", "username": "speechinfo", "channel": "speechinfo", "last_sync_utc": "2026-12-08T08:37:07Z", "posts_count": 106, "last_seen_message_id": 204, "stats": {"new": 95, "updated": 22, "media_downloaded": 95}, "avatar": "assets/channel_avatar.jpg", "meta_schema_version": "1.0.0", "posts_schema_version": "1.0.0"};
+  </script>
+  <script src="../../common.js"></script>
+  <script src="../../static.js"></script>
+</body>
+</html>
