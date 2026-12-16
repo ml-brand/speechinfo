@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Speech Info — пост #205</title>
+  <meta name="description" content=" Interpreting and Steering a Text-to-Speech Language Model with Sparse Autoencoders   Мы уже  писали  о том, как sparse-автоэнкодеры (SAE) применяют к аудиомоделям в AudioSAE. Сегодня разберём  работу" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+
+  <link rel="canonical" href="https://ml-brand.github.io/speechinfo/static/posts/205.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Speech Info — пост #205" />
+  <meta property="og:description" content=" Interpreting and Steering a Text-to-Speech Language Model with Sparse Autoencoders   Мы уже  писали  о том, как sparse-автоэнкодеры (SAE) применяют к аудиомоделям в AudioSAE. Сегодня разберём  работу" />
+  <meta property="og:image" content="https://ml-brand.github.io/speechinfo/assets/media/thumbs/205_480.webp" />
+  <meta property="og:image:alt" content="Speech Info" />
+  <meta property="article:published_time" content="2026-12-15T08:25:24+00:00" />
+  <meta property="article:author" content="Speech Info" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ml-brand.github.io/speechinfo/assets/media/thumbs/205_480.webp" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../metrika.js"></script>
+</head>
+<body data-index-href="../index.html">
+  <header class="header">
+    <div class="container">
+      <div class="title-grid single-title">
+        <a class="grid-avatar" href="#" target="_blank" rel="noopener">
+          <img id="channelAvatar" class="channel-avatar" src="../../assets/channel_avatar.jpg" alt="Аватар канала"  />
+        </a>
+        <div class="grid-main">
+          <div class="title-head">
+            <a class="back-link" href="../index.html">← Ко всем постам</a>
+            <a class="badge-chip" id="siteTitleWrap" href="#" target="_blank" rel="noopener"><h1 id="siteTitle">Speech Info</h1></a>
+            <div class="hero-actions">
+              <a id="subscribeBtn" class="subscribe-btn" href="https://t.me/+0VCG1pUgLahlZGNi" target="_blank" rel="noopener" >Подписаться</a>
+              <a class="icon-btn" href="../../post.html?id=205" aria-label="Открыть динамическую страницу поста">↺</a>
+              <button id="themeToggle" class="icon-btn" type="button" aria-label="Переключить тему"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  
+  <div id="promoBanner" class="promo-banner" hidden>
+    <div class="container promo-inner">
+      <span class="promo-text"><a href="https://t.me/addlist/5NH3RoVejEI1MGEy">Подпишись на все наши ML каналы. Они классные, отвечаем!</a></span>
+      <button id="promoClose" class="promo-close" type="button" aria-label="Скрыть плашку">×</button>
+    </div>
+  </div>
+  
+
+  <main class="container single-page">
+    <article id="postContainer" class="post post-page" data-post-id="205">
+      <div class="post-header">
+        <div class="right"><span class="post-date" data-iso-date="2026-12-15T08:25:24+00:00">2026-12-15 08:25 UTC</span></div>
+      </div>
+      <div class="post-body"><strong>Interpreting and Steering a Text-to-Speech Language Model with Sparse Autoencoders</strong><br><br>Мы уже <a href="https://t.me/speechinfo/153" rel="nofollow noopener noreferrer">писали</a> о том, как sparse-автоэнкодеры (SAE) применяют к аудиомоделям в AudioSAE. Сегодня разберём <a href="http://arxiv.org/abs/2606.10029" rel="nofollow noopener noreferrer">работу</a> о SAE на TTS-модели и стиринге синтеза. А в следующем посте поговорим о SAE в ASR.<br><br>Авторы проверили:<br><br>• работает ли SAE, привычный для текстовых LLM, в TTS-моделях, где в одних активациях смешаны текст и генерируемая речь; <br>• какие фичи отвечают за текст, какие за аудио, а какие за то и другое; <br>• и можно ли через эти фичи управлять синтезом без дообучения — например, активировать смех.<br><br>Для экспериментов взяли CosyVoice3, TTS-модель с бэкбоном Qwen2.5-0.5B, и на активациях residual stream нескольких слоёв (≈250 млн токенов из Emilia) обучили BatchTopK SAE: словарь из 16 384 фичей, на токен в среднем 50 активных.<br><br>Для каждой фичи нашли 20 примеров с самыми сильными активациями и посмотрели, на каких токенах они возникают: текстовых или речевых. Если доля речевых токенов не превышала 20%, фичу считали текстовой, если составляла 80% и более — аудиофичей, в остальных случаях — смешанной.<br><br><strong>Auto-interp.</strong> Дальше описание для каждой фичи генерировала Gemini 3.0 Pro по пяти примерам с самой сильной активацией SAE. Для текстовых фичей ей показывали фрагмент текста с выделенным токеном, для аудио — секундный клип с центром в месте активации, для смешанных — то и другое. Затем описание проверяли на других примерах: более слабые активации той же фичи против примеров с активациями других фичей. Gemini ставила оценку от 0 до 10, по ней считали AUROC. На 20-м слое у текстовых фичей 0,92, у аудио 0,65, у смешанных 0,56. На других слоях порядок тот же.<br><br>Среди текстовых фичей обнаружили те, которые активируются на слове British в описаниях акцента и на годах вроде 2019 и 1936. Среди аудио — фичи, связанные со смехом и отдельными звуками речи (глухой /k/). Нашлись и смешанные, например связанные с заиканиями, фальстартами и маркерами хезитации («э-э», «м-м»).<br><br><strong>Стиринг.</strong> Дальше проверили, можно ли использовать эти фичи для управления синтезом. Во время генерации переводили скрытые состояния 20-го слоя (residual stream) на позициях речевых токенов в пространство SAE, меняли активацию выбранной фичи и возвращали их в модель вместо исходных.<br><br>Получилось управлять несколькими характеристиками речи:<br><br>• Смех. Вероятность смеха по оценке классификатора выросла с 0,015 до 0,791.<br><br>• Пол. Одна фича переключает пол голоса в обе стороны, независимо от голоса в промпте: мужской можно сделать женским, а женский — мужским. В среднем по всем промптам вероятность мужского голоса P(male) по классификатору на wav2vec2 без стиринга 0,629, при сдвиге в одну сторону — 0,944, в другую — 0,063.<br><br>• Темп речи. Длительность выросла с 3,96 с до 10,57 с (в 2,7 раза медленнее) или упала до 2,75 с (в 1,4 раза быстрее), без изменения произносимого текста.<br><br><strong>Выводы</strong><br><br>Лучше всего через auto-interp описываются фичи одной модальности, а не смешанные. Аудио — хуже текстовых, но заметно выше случайного уровня. Состав фичей меняется с глубиной: в ранних и средних слоях много смешанных фичей, а в слоях 16-20 до 76% фичей привязаны к аудио токенам, смешанных же к 20-му слою остаётся около 4%. <br><br>Некоторые фичи SAE хорошо проявляют себя в стиринге, через них можно управлять смехом, полом и темпом на генерации.<br><br><em>Дарья Дятлова</em> <em><tg-emoji emoji-id="5224192932302565805">❣</tg-emoji></em><em> Специально для </em><a href="https://t.me/speechinfo" rel="nofollow noopener noreferrer"><em>Speech Info</em></a><div class="media"><img class="media-img" loading="lazy" src="../../assets/media/thumbs/205_480.webp" srcset="../../assets/media/thumbs/205_480.webp 480w, ../../assets/media/205.jpg 1200w" sizes="(max-width: 768px) 100vw, 800px" alt="" data-post-id="205" data-image-index="0" /></div></div>
+      <div class="actions">
+        <span>533 просмотров · 18 реакций</span>
+        <span class="action-links"><a href="https://t.me/speechinfo/205" target="_blank" rel="noopener">Открыть в Telegram</a> · <a href="../index.html">К списку постов</a> · <a href="./205.html">Ссылка на этот пост</a></span>
+      </div>
+    </article>
+
+    <div class="pager single-nav">
+      <a id="prevPost" class="nav-link disabled" href="#" style="visibility:hidden">← Более новый</a>
+      <a id="nextPost" class="nav-link" href="./203.html" style="visibility:visible">Более старый →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span>based on <a href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">tg-to-gh-pages</a> (created by <a href="https://github.com/ml-brand" target="_blank" rel="noopener">ML Brand</a>)</span>
+        <a id="repoLink" href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">Do the same with your channel.</a>
+        <span class="footer-links">
+          static copy ·
+          <a href="../../feed.xml" target="_blank" rel="noopener">RSS</a> ·
+          <a href="../../atom.xml" target="_blank" rel="noopener">Atom</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.__STATIC_POSTS = [{"id": 205, "media": [{"kind": "photo", "path": "../../assets/media/205.jpg", "thumb": "../../assets/media/thumbs/205_480.webp", "size": 65985, "mime": "image/jpeg", "name": null}]}];
+    window.__STATIC_META = {"title": "Speech Info", "username": "speechinfo", "channel": "speechinfo", "last_sync_utc": "2026-12-16T01:35:13Z", "posts_count": 107, "last_seen_message_id": 205, "stats": {"new": 95, "updated": 34, "media_downloaded": 95}, "avatar": "assets/channel_avatar.jpg", "meta_schema_version": "1.0.0", "posts_schema_version": "1.0.0"};
+  </script>
+  <script src="../../common.js"></script>
+  <script src="../../static.js"></script>
+</body>
+</html>
