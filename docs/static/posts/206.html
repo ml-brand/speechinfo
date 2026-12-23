@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Speech Info — пост #206</title>
+  <meta name="description" content=" Whisper Hallucination Detection and Mitigation via Hidden Representation   Steering and Sparse AutoEncoders   В прошлом  посте  мы разбирали, как SAE помогает интерпретировать фичи TTS-модели и управ" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+
+  <link rel="canonical" href="https://ml-brand.github.io/speechinfo/static/posts/206.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Speech Info — пост #206" />
+  <meta property="og:description" content=" Whisper Hallucination Detection and Mitigation via Hidden Representation   Steering and Sparse AutoEncoders   В прошлом  посте  мы разбирали, как SAE помогает интерпретировать фичи TTS-модели и управ" />
+  <meta property="og:image" content="https://ml-brand.github.io/speechinfo/assets/media/thumbs/206_480.webp" />
+  <meta property="og:image:alt" content="Speech Info" />
+  <meta property="article:published_time" content="2026-12-23T09:19:05+00:00" />
+  <meta property="article:author" content="Speech Info" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ml-brand.github.io/speechinfo/assets/media/thumbs/206_480.webp" />
+  <link rel="stylesheet" href="../../style.css" />
+  <script src="../../metrika.js"></script>
+</head>
+<body data-index-href="../index.html">
+  <header class="header">
+    <div class="container">
+      <div class="title-grid single-title">
+        <a class="grid-avatar" href="#" target="_blank" rel="noopener">
+          <img id="channelAvatar" class="channel-avatar" src="../../assets/channel_avatar.jpg" alt="Аватар канала"  />
+        </a>
+        <div class="grid-main">
+          <div class="title-head">
+            <a class="back-link" href="../index.html">← Ко всем постам</a>
+            <a class="badge-chip" id="siteTitleWrap" href="#" target="_blank" rel="noopener"><h1 id="siteTitle">Speech Info</h1></a>
+            <div class="hero-actions">
+              <a id="subscribeBtn" class="subscribe-btn" href="https://t.me/+0VCG1pUgLahlZGNi" target="_blank" rel="noopener" >Подписаться</a>
+              <a class="icon-btn" href="../../post.html?id=206" aria-label="Открыть динамическую страницу поста">↺</a>
+              <button id="themeToggle" class="icon-btn" type="button" aria-label="Переключить тему"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  
+  <div id="promoBanner" class="promo-banner" hidden>
+    <div class="container promo-inner">
+      <span class="promo-text"><a href="https://t.me/addlist/5NH3RoVejEI1MGEy">Подпишись на все наши ML каналы. Они классные, отвечаем!</a></span>
+      <button id="promoClose" class="promo-close" type="button" aria-label="Скрыть плашку">×</button>
+    </div>
+  </div>
+  
+
+  <main class="container single-page">
+    <article id="postContainer" class="post post-page" data-post-id="206">
+      <div class="post-header">
+        <div class="right"><span class="post-date" data-iso-date="2026-12-23T09:19:05+00:00">2026-12-23 09:19 UTC</span></div>
+      </div>
+      <div class="post-body"><strong>Whisper Hallucination Detection and Mitigation via Hidden Representation</strong><br><strong>Steering and Sparse AutoEncoders</strong><br><br>В прошлом <a href="https://t.me/speechinfo/205" rel="nofollow noopener noreferrer">посте</a> мы разбирали, как SAE помогает интерпретировать фичи TTS-модели и управлять синтезом речи. Сегодня посмотрим на <a href="https://arxiv.org/abs/2606.07473" rel="nofollow noopener noreferrer">работу</a> о стиринге в ASR — в пространстве активаций модели и признаков SAE. Авторы исследовали, можно ли с помощью этого метода уменьшить число галлюцинаций Whisper без дообучения модели.<br><br>У Whisper есть известная проблема: иногда модель получает аудио без речи — например, шум или музыку — но всё равно выдаёт транскрипцию. В работе такое поведение называют <strong><em>галлюцинацией</em></strong>.<br><br>Встроенный фильтр Whisper использует предсказанную вероятность отсутствия речи (no_speech_prob) и среднюю логарифмическую вероятность предсказания (avg_logprob), но срабатывает не всегда. На тестовой выборке аудио без речи доля галлюцинаций составила 72,6% для Whisper small и 86,8% для Whisper large-v3.<br><br>В работе решили выяснить, можно ли найти информацию о галлюцинациях во внутренних представлениях модели и использовать эти данные для корректировки ответа. Для этого исследовали два типа представлений из энкодера Whisper, усреднённых по времени:<br><br>• обычные активации residual stream;<br>• разреженные представления, полученные с помощью предобученных <a href="https://arxiv.org/abs/2602.05027" rel="nofollow noopener noreferrer">AudioSAE</a>.<br><br>Сначала проверили, позволяют ли эти признаки отличить примеры с галлюцинациями от примеров без них. На каждом типе представлений обучили логистическую регрессию: оба оказались информативными (видно на картинке выше). При этом на последних слоях энкодера примеры разделяются лучше, а для SAE достаточно 50-100 самых важных фичей для хорошего качества классификации.<br><br>Затем попробовали два способа уменьшить число галлюцинаций.<br><br>Первый — <strong><em>activation steering</em></strong>. Активации отдельно усреднили на примерах без галлюцинаций и с ними. Разница между средними задаёт направление сдвига, который помогает снизить вероятность галлюцинаций. Во время инференса полученный вектор прибавляют к активациям с коэффициентом α, регулирующим силу стиринга.<br><br>Второй — <strong><em>SAE steering</em></strong>. По коэффициентам обученного классификатора выбирают топ-K фичей. Знак коэффициента определяет, какие фичи нужно усилить, а какие —ослабить. При этом во время стиринга α умножают на среднее значение каждой фичи, чтобы изменения соответствовали её характерному масштабу. Затем SAE-декодер восстанавливает изменённое представление, которое подставляют обратно в Whisper.<br><br>Лучше всего сработал SAE-стиринг. На общей тестовой выборке аудио без речи долю галлюцинаций удалось снизить:<br><br>• Whisper small: с 72,6 до 14,1%.<br>• Whisper large-v3: с 86,8 до 27,3%.<br><br>Activation steering тоже уменьшает число галлюцинаций, но заметно слабее, особенно для large-v3.<br><br>При изменении внутренних представлений важно сохранить качество распознавания речи. Поэтому авторы отдельно измеряли WER на речевых датасетах. Результаты показали trade-off между подавлением галлюцинаций и качеством распознавания: чем сильнее вмешательство, тем выше риск роста WER, и нужно подбирать баланс.<br><br>Таким образом, внутренние активации энкодера Whisper содержат информацию о возможных галлюцинациях на аудио без речи. Стиринг позволяет уменьшить число таких ошибок без дообучения модели. При этом SAE-стиринг эффективнее изменения самих активаций, а для подавления галлюцинаций достаточно управлять небольшим набором фичей. Однако силу вмешательства нужно подбирать так, чтобы не ухудшить распознавание записей с речью. <br><br><em>Таснима Садекова</em> <em><tg-emoji emoji-id="5224192932302565805">❣</tg-emoji></em><em> Специально для </em><a href="https://t.me/speechinfo" rel="nofollow noopener noreferrer"><em>Speech Info</em></a><div class="media"><img class="media-img" loading="lazy" src="../../assets/media/thumbs/206_480.webp" srcset="../../assets/media/thumbs/206_480.webp 480w, ../../assets/media/206.jpg 1200w" sizes="(max-width: 768px) 100vw, 800px" alt="" data-post-id="206" data-image-index="0" /></div></div>
+      <div class="actions">
+        <span>214 просмотров · 18 реакций</span>
+        <span class="action-links"><a href="https://t.me/speechinfo/206" target="_blank" rel="noopener">Открыть в Telegram</a> · <a href="../index.html">К списку постов</a> · <a href="./206.html">Ссылка на этот пост</a></span>
+      </div>
+    </article>
+
+    <div class="pager single-nav">
+      <a id="prevPost" class="nav-link disabled" href="#" style="visibility:hidden">← Более новый</a>
+      <a id="nextPost" class="nav-link" href="./205.html" style="visibility:visible">Более старый →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span>based on <a href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">tg-to-gh-pages</a> (created by <a href="https://github.com/ml-brand" target="_blank" rel="noopener">ML Brand</a>)</span>
+        <a id="repoLink" href="https://github.com/ml-brand/tg-to-gh-pages" target="_blank" rel="noopener">Do the same with your channel.</a>
+        <span class="footer-links">
+          static copy ·
+          <a href="../../feed.xml" target="_blank" rel="noopener">RSS</a> ·
+          <a href="../../atom.xml" target="_blank" rel="noopener">Atom</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.__STATIC_POSTS = [{"id": 206, "media": [{"kind": "photo", "path": "../../assets/media/206.jpg", "thumb": "../../assets/media/thumbs/206_480.webp", "size": 77289, "mime": "image/jpeg", "name": null}]}];
+    window.__STATIC_META = {"title": "Speech Info", "username": "speechinfo", "channel": "speechinfo", "last_sync_utc": "2026-12-23T10:57:28Z", "posts_count": 108, "last_seen_message_id": 206, "stats": {"new": 95, "updated": 23, "media_downloaded": 95}, "avatar": "assets/channel_avatar.jpg", "meta_schema_version": "1.0.0", "posts_schema_version": "1.0.0"};
+  </script>
+  <script src="../../common.js"></script>
+  <script src="../../static.js"></script>
+</body>
+</html>
